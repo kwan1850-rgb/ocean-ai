@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수련활동 학생 관리</title>
+<meta name="claude:search" content="수련활동 지도사가 활동별로 학생의 참가와 미참가를 표시하고, 미참가 학생의 사유와 대기 장소를 정하는 학생 관리 앱입니다. 대기 장소별 현황판과 담임·지도사 연락처를 함께 보여 주고, 보기 전용 링크와 요약 문구로 연구사와 담임교사에게 공유합니다. 구글 시트와 연결해 여러 사람이 같은 현황을 봅니다. 밝은 바다색의 모바일 출석 관리 화면입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#0a8fd1,#0b5f8f);--bg:light-dark(#ffffff,#0c1a26);--card:light-dark(#eef8fd,#13283a);--line:light-dark(#cfe6f3,#24435a);--ink:light-dark(#10283a,#eaf5fb);--sub:light-dark(#4a6577,#a9c3d3);--vest:#ff5a36;--ok:light-dark(#0f8a4a,#4fd68b);--no:light-dark(#d0461f,#ff8a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--vest);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--sea);color:#fff;padding:16px 16px 12px}
+header .in,main{max-width:960px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
+header h1{font-size:clamp(28px,6vw,40px)}
+.sync{font-size:13px;opacity:.95}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chip{flex:none;min-height:44px;padding:8px 16px;border-radius:99px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-weight:700}
+.chip.on{background:#fff;color:#05598a;border-color:#fff}
+main{padding:16px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;min-height:48px;border-radius:12px;border:0;background:var(--card);font-weight:700}
+.tab.on{background:var(--vest);color:#fff}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.sum div{background:var(--card);border-radius:14px;padding:10px 12px}
+.sum b{display:block;font-family:Jua,sans-serif;font-size:32px;font-weight:400;line-height:1.1}
+.sum .ok b{color:var(--ok)}.sum .no b{color:var(--no)}
+.sum span{font-size:13px;color:var(--sub)}
+.cls{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
+.cls button{flex:none;min-height:44px;padding:6px 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700}
+.cls button.on{border-color:var(--sea);background:var(--sea);color:#fff}
+.list{display:grid;gap:10px}
+.st{border:2px solid var(--line);border-radius:16px;padding:12px}
+.st.no{border-color:var(--no);background:light-dark(#fff4f0,#2a1712)}
+.row{display:flex;align-items:center;gap:10px}
+.num{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--card);font-weight:700}
+.nm{flex:1;font-weight:700;font-size:17px}
+.tg{flex:none;display:flex;border-radius:12px;overflow:hidden;border:2px solid var(--line)}
+.tg button{min-height:44px;padding:0 14px;border:0;background:var(--bg);font-weight:700}
+.tg .a.on{background:var(--ok);color:#fff}.tg .b.on{background:var(--no);color:#fff}
+.det{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin-top:10px}
+.det label{font-size:13px;color:var(--sub)}
+select,input{width:100%;min-height:44px;padding:8px 10px;font-size:16px;border-radius:10px;border:2px solid var(--line);background:var(--bg)}
+.tagline{margin-top:6px;font-size:14px;color:var(--no);font-weight:700}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.place{background:var(--card);border-radius:16px;padding:14px}
+.place h3{font-size:22px;display:flex;justify-content:space-between}
+.place h3 span{color:var(--no)}
+.place ul{list-style:none;margin:8px 0 0;padding:0}
+.place li{padding:6px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.place li small{color:var(--sub)}
+.empty{color:var(--sub);padding:20px;text-align:center;background:var(--card);border-radius:16px}
+h2.sec{font-size:24px;margin:22px 0 10px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--sub);font-weight:700}
+td a{color:var(--sea);font-weight:700}
+.share{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.share button{flex:1 1 200px;min-height:52px;border:0;border-radius:14px;font-weight:700;font-size:17px;background:var(--vest);color:#fff}
+.share button.alt{background:var(--sea)}
+textarea{width:100%;min-height:160px;margin-top:10px;padding:12px;font-size:15px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
+details.cfg{margin-top:24px;background:var(--card);border-radius:16px;padding:14px}
+details.cfg summary{font-weight:700;cursor:pointer;min-height:32px}
+.cfg label{display:block;margin-top:10px;font-size:14px;font-weight:700}
+.cfg button{margin-top:12px;min-height:48px;width:100%;border:0;border-radius:12px;background:var(--sea);color:#fff;font-weight:700}
+.note{color:var(--sub);font-size:13px;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#10283a;color:#fff;padding:10px 18px;border-radius:99px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.view .edit{display:none!important}
+.viewtag{display:none;background:#fff;color:#05598a;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
+.view .viewtag{display:inline-block}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--sub)}.stack td:empty{display:none}}
+</style>
+
+<header><div class="in">
+<div class="top"><h1>수련활동 학생 관리</h1><span class="sync" id="sync">샘플 데이터</span></div>
+<span class="viewtag">보기 전용</span>
+<div class="chips" id="acts"></div>
+</div></header>
+
+<main>
+<div class="tabs">
+<button class="tab on" data-t="list">학생 명단</button>
+<button class="tab" data-t="board">대기 현황판</button>
+<button class="tab" data-t="share">연락처·공유</button>
+</div>
+<div class="sum" id="sum"></div>
+<div id="view"></div>
+
+<details class="cfg edit" id="cfg">
+<summary>구글 시트 연결 설정</summary>
+<label for="url">앱스 스크립트 웹 앱 주소</label>
+<input id="url" placeholder="https://script.google.com/macros/s/.../exec">
+<label for="me">내 이름(지도사)</label>
+<input id="me" placeholder="예: 바다 지도사">
+<label for="pin">수정 비밀번호(PIN)</label>
+<input id="pin" type="password" inputmode="numeric" autocomplete="off">
+<button id="saveCfg">저장하고 불러오기</button>
+<p class="note">주소를 비워 두면 샘플 데이터로 움직이고, 고친 내용은 저장되지 않아요. 설정은 이 기기에만 기억돼요.</p>
+</details>
+<p class="note">학생 이름과 전화번호는 모두 가상의 샘플입니다.</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const ACTS=['해양활동','안전체험','모험활동','선택활동'];
+const PLACES=['생활관 로비','강당','보건실','식당 앞 그늘막','안전체험관 대기실'];
+const REASONS=['두통','복통','부상','복장 미준비','생활지도 필요','기타'];
+const FIRST=['서준','하린','지우','도윤','예린','시우','채원','민재','수아','건우','유나','태오','다은','현우','소율','준서','나연','은호','가온','로하','시아','지호','윤슬','태린'];
+const LAST=['강','윤','한','송','임','오','서','문'];
+const DEMO={
+  roster:['1-1','1-2','1-3'].flatMap((c,ci)=>Array.from({length:8},(_,i)=>({'반':c,'번호':i+1,'이름':LAST[(i+ci)%8]+FIRST[ci*8+i]}))),
+  contacts:[
+    {'구분':'연구사','이름':'정해원','연락처':'010-1234-5601','담당':'운영 총괄'},
+    {'구분':'지도사','이름':'김파도','연락처':'010-1234-5611','담당':'해양활동'},
+    {'구분':'지도사','이름':'이물결','연락처':'010-1234-5612','담당':'안전체험'},
+    {'구분':'지도사','이름':'박모래','연락처':'010-1234-5613','담당':'모험활동'},
+    {'구분':'담임','이름':'최하늘','연락처':'010-1234-5621','담당':'1-1'},
+    {'구분':'담임','이름':'조은빛','연락처':'010-1234-5622','담당':'1-2'},
+    {'구분':'담임','이름':'신바람','연락처':'010-1234-5623','담당':'1-3'}],
+  status:[
+    {'활동':'해양활동','반':'1-1','번호':3,'상태':'미참가','사유':'두통','대기장소':'보건실','수정자':'김파도','시각':''},
+    {'활동':'해양활동','반':'1-2','번호':6,'상태':'미참가','사유':'복장 미준비','대기장소':'생활관 로비','수정자':'김파도','시각':''}]
+};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const key=(a,c,n)=>a+'|'+c+'|'+n;
+let D={roster:[],contacts:[],status:{}};
+let U={act:ACTS[0],cls:'',tab:'list'};
+const view=location.hash==='#view';
+if(view)document.body.classList.add('view');
+const hot=window.claude?.hot;
+const keep=()=>hot?.snapshot(()=>U);
+
+function load(data){
+  D.roster=data.roster.map(r=>({...r,'번호':+r['번호']}));
+  D.contacts=data.contacts;D.status={};
+  data.status.forEach(s=>{D.status[key(s['활동'],s['반'],+s['번호'])]={...s,'번호':+s['번호']}});
+  const cs=classes();if(!cs.includes(U.cls))U.cls=cs[0]||'';
+}
+const classes=()=>[...new Set(D.roster.map(r=>r['반']))];
+const st=(c,n)=>D.status[key(U.act,c,n)]||{'상태':'참가'};
+
+async function pull(quiet){
+  const url=ls.get('url');
+  if(!url){load(DEMO);$('sync').textContent='샘플 데이터';draw();return}
+  try{
+    $('sync').textContent='불러오는 중…';
+    const r=await fetch(url);const d=await r.json();load(d);
+    const t=new Date();$('sync').textContent=`${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')} 기준 · 30초마다 새로고침`;
+    draw();
+  }catch(e){$('sync').textContent='연결 실패 · 설정을 확인하세요';if(!quiet)toast('구글 시트에 연결하지 못했어요')}
+}
+async function push(rec){
+  D.status[key(rec['활동'],rec['반'],rec['번호'])]=rec;draw();
+  const url=ls.get('url');if(!url){toast('샘플 모드: 이 화면에서만 바뀌어요');return}
+  try{
+    const r=await fetch(url,{method:'POST',body:JSON.stringify({...rec,pin:ls.get('pin')})});
+    const d=await r.json();
+    if(!d.ok){toast(d.error==='PIN'?'수정 비밀번호가 맞지 않아요':'저장하지 못했어요');pull(true)}
+  }catch(e){toast('저장하지 못했어요. 인터넷을 확인하세요')}
+}
+function setRec(c,n,patch){
+  const cur=st(c,n);
+  const rec={'활동':U.act,'반':c,'번호':n,'상태':cur['상태'],'사유':cur['사유']||'','대기장소':cur['대기장소']||'','수정자':ls.get('me')||'지도사','시각':new Date().toLocaleString('ko-KR'),...patch};
+  if(rec['상태']==='참가'){rec['사유']='';rec['대기장소']=''}
+  else{if(!rec['사유'])rec['사유']=REASONS[0];if(!rec['대기장소'])rec['대기장소']=PLACES[0]}
+  push(rec);
+}
+
+function counts(){
+  const tot=D.roster.length;let no=0;
+  D.roster.forEach(r=>{if(st(r['반'],r['번호'])['상태']==='미참가')no++});
+  return {tot,no,ok:tot-no};
+}
+function drawSum(){
+  const c=counts();
+  $('sum').innerHTML=`<div><b>${c.tot}</b><span>${esc(U.act)} 전체</span></div><div class="ok"><b>${c.ok}</b><span>참가</span></div><div class="no"><b>${c.no}</b><span>미참가</span></div>`;
+}
+function drawActs(){
+  $('acts').innerHTML=ACTS.map(a=>`<button class="chip ${a===U.act?'on':''}" data-a="${esc(a)}">${esc(a)}</button>`).join('');
+}
+function drawList(){
+  const rows=D.roster.filter(r=>r['반']===U.cls);
+  const isOther=p=>p&&!PLACES.includes(p);
+  return `<div class="cls">${classes().map(c=>`<button class="${c===U.cls?'on':''}" data-c="${esc(c)}">${esc(c)}반</button>`).join('')}</div>
+  <div class="list">${rows.map(r=>{
+    const s=st(r['반'],r['번호']),no=s['상태']==='미참가',n=r['번호'];
+    const other=isOther(s['대기장소']);
+    return `<div class="st ${no?'no':''}"><div class="row">
+      <span class="num">${n}</span><span class="nm">${esc(r['이름'])}</span>
+      <span class="tg edit"><button class="a ${no?'':'on'}" data-s="참가" data-n="${n}">참가</button><button class="b ${no?'on':''}" data-s="미참가" data-n="${n}">미참가</button></span>
+      ${view?`<span class="tagline">${no?'미참가':'참가'}</span>`:''}
+    </div>
+    ${no?`<div class="det edit">
+      <div><label for="r${n}">사유</label><select id="r${n}" data-f="사유" data-n="${n}">${REASONS.map(x=>`<option ${x===s['사유']?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+      <div><label for="p${n}">대기 장소</label><select id="p${n}" data-f="place" data-n="${n}">${PLACES.map(x=>`<option ${x===s['대기장소']?'selected':''}>${esc(x)}</option>`).join('')}<option value="__own" ${other?'selected':''}>직접 입력</option></select></div>
+      ${other||s._own?`<div><label for="o${n}">장소 직접 입력</label><input id="o${n}" data-f="own" data-n="${n}" value="${esc(other?s['대기장소']:'')}" placeholder="예: 정문 앞 벤치"></div>`:''}
+    </div><div class="tagline">${esc(s['사유'])} · ${esc(s['대기장소'])} 대기${s['수정자']?` <small style="color:var(--sub);font-weight:400">(${esc(s['수정자'])})</small>`:''}</div>`:''}
+    </div>`}).join('')}</div>`;
+}
+function groups(){
+  const g={};
+  D.roster.forEach(r=>{const s=st(r['반'],r['번호']);if(s['상태']==='미참가')(g[s['대기장소']]??=[]).push({...r,s})});
+  return g;
+}
+function drawBoard(){
+  const g=groups(),ks=Object.keys(g);
+  if(!ks.length)return `<div class="empty">${esc(U.act)}에 미참가 학생이 없어요</div>`;
+  return `<div class="board">${ks.map(p=>`<div class="place"><h3>${esc(p)}<span>${g[p].length}명</span></h3><ul>${g[p].map(x=>`<li><span>${esc(x['반'])}반 ${x['번호']}번 ${esc(x['이름'])}</span><small>${esc(x.s['사유'])}</small></li>`).join('')}</ul></div>`).join('')}</div>`;
+}
+function summary(){
+  const g=groups(),c=counts(),t=new Date();
+  let s=`[${U.act}] ${t.getMonth()+1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')} 현황\n참가 ${c.ok}명 / 미참가 ${c.no}명\n`;
+  Object.keys(g).forEach(p=>{s+=`\n■ ${p} (${g[p].length}명)\n`+g[p].map(x=>`- ${x['반']}반 ${x['번호']}번 ${x['이름']} (${x.s['사유']})`).join('\n')});
+  return s;
+}
+function drawShare(){
+  return `<h2 class="sec" style="margin-top:0">연락처</h2>
+  <table class="stack"><thead><tr><th>구분</th><th>이름</th><th>담당</th><th>연락처</th></tr></thead><tbody>
+  ${D.contacts.map(c=>`<tr><td>${esc(c['구분'])}</td><td>${esc(c['이름'])}</td><td>${esc(c['담당'])}</td><td><a href="tel:${esc(String(c['연락처']).replace(/[^0-9]/g,''))}">${esc(c['연락처'])}</a></td></tr>`).join('')}
+  </tbody></table>
+  <h2 class="sec">공유하기</h2>
+  <div class="share"><button id="cpLink">보기 전용 링크 복사</button><button class="alt" id="cpSum">현황 요약 복사</button></div>
+  <textarea id="sumTxt" readonly aria-label="현황 요약">${esc(summary())}</textarea>
+  <p class="note">보기 전용 링크를 받은 담임교사와 연구사는 현황만 볼 수 있어요. 요약 문구는 메신저에 붙여넣으면 돼요.</p>`;
+}
+function draw(){
+  drawActs();drawSum();
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===U.tab));
+  $('view').innerHTML=U.tab==='list'?drawList():U.tab==='board'?drawBoard():drawShare();
+}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){toast('복사가 막혀 있어요. 길게 눌러 복사하세요')}}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.a){U.act=b.dataset.a;keep();draw()}
+  else if(b.dataset.t){U.tab=b.dataset.t;keep();draw()}
+  else if(b.dataset.c){U.cls=b.dataset.c;keep();draw()}
+  else if(b.dataset.s&&!view){setRec(U.cls,+b.dataset.n,{'상태':b.dataset.s})}
+  else if(b.id==='cpLink'){copy(location.href.split('#')[0]+'#view','보기 전용 링크를 복사했어요')}
+  else if(b.id==='cpSum'){copy(summary(),'현황 요약을 복사했어요')}
+  else if(b.id==='saveCfg'){ls.set('url',$('url').value.trim());ls.set('me',$('me').value.trim());ls.set('pin',$('pin').value.trim());toast('저장했어요');pull()}
+});
+document.addEventListener('change',e=>{
+  const f=e.target.dataset.f,n=+e.target.dataset.n;if(!f||view)return;
+  if(f==='사유')setRec(U.cls,n,{'사유':e.target.value});
+  else if(f==='place'){
+    if(e.target.value==='__own'){const k=key(U.act,U.cls,n);D.status[k]={...st(U.cls,n),_own:true};draw();$('o'+n)?.focus()}
+    else setRec(U.cls,n,{'대기장소':e.target.value});
+  }
+  else if(f==='own'){const v=e.target.value.trim();if(v)setRec(U.cls,n,{'대기장소':v})}
+});
+$('url').value=ls.get('url');$('me').value=ls.get('me');$('pin').value=ls.get('pin');
+const boot=d=>{if(d&&d.act)U={...U,...d};pull();setInterval(()=>{if(ls.get('url')&&!document.activeElement.matches('input,select'))pull(true)},30000)};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>

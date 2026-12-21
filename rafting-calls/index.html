@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>래프팅 구령 연습 게임</title>
+<meta name="claude:search" content="래프팅 구령을 몸으로 익히는 게임 화면입니다. 전진, 후진, 정지 같은 구령과 물에 빠졌을 때 자세가 큰 글씨로 무작위로 나오면 학생들이 동작으로 따라 합니다. 속도와 횟수를 정하고, 구령을 소리로 읽어 주며, 구령 목록을 직접 고칠 수 있습니다. 태블릿이나 TV에 띄우는 밝은 바다색 반응 게임입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#0a8fd1,#0b5f8f);--bg:light-dark(#ffffff,#0c1a26);--card:light-dark(#eef8fd,#13283a);--ink:light-dark(#10283a,#eaf5fb);--sub:light-dark(#4a6577,#a9c3d3);--vest:#ff5a36}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--vest);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--sea);color:#fff;padding:16px}
+header .in{max-width:900px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+header h1{font-size:clamp(28px,6vw,40px)}
+header p{margin:0;opacity:.95}
+main{max-width:900px;margin:0 auto;padding:16px}
+.stage{border-radius:24px;min-height:min(60vh,460px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 16px;color:#fff;background:var(--sea);transition:background .2s;position:relative;overflow:hidden}
+.call{font-family:Jua,sans-serif;font-size:clamp(64px,18vw,150px);line-height:1}
+.hint{font-size:clamp(18px,4vw,26px);margin-top:14px;opacity:.95}
+.pop{animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.7);opacity:.2}to{transform:none;opacity:1}}
+.timer{position:absolute;left:0;bottom:0;height:10px;background:rgba(255,255,255,.75);width:0}
+.count{position:absolute;top:12px;right:16px;font-weight:700;font-size:18px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{flex:1 1 140px;min-height:56px;border:0;border-radius:14px;font-size:18px;font-weight:700;color:#fff;background:var(--vest)}
+.btn.alt{background:var(--sea)}.btn.ghost{background:var(--card);color:var(--ink)}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-top:20px;padding:16px;border-radius:18px;background:var(--card)}
+.set label{display:block;font-weight:700}
+.set small{color:var(--sub);font-weight:400}
+input[type=range]{width:100%;height:44px;accent-color:var(--vest)}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--vest)}
+details{margin-top:16px;padding:16px;border-radius:18px;background:var(--card)}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+textarea{width:100%;min-height:180px;margin-top:10px;padding:12px;font-size:16px;border-radius:12px;border:2px solid transparent;background:var(--bg);color:var(--ink)}
+.note{color:var(--sub);font-size:13px;margin-top:16px}
+</style>
+<header><div class="in">
+<h1>래프팅 구령 연습 게임</h1>
+<p>구령이 뜨면 패들 동작으로 따라 해요</p>
+</div></header>
+
+<main>
+<div class="stage" id="stage">
+<div class="count" id="count"></div>
+<div class="call" id="call">준비!</div>
+<div class="hint" id="hint">시작을 누르면 구령이 나와요</div>
+<div class="timer" id="timer"></div>
+</div>
+
+<div class="ctrl">
+<button class="btn" id="go">시작</button>
+<button class="btn ghost" id="reset">처음으로</button>
+</div>
+
+<div class="set">
+<div><label for="speed">구령 간격 <small id="speedV"></small></label><input type="range" id="speed" min="1.5" max="6" step="0.5" value="3"></div>
+<div><label for="rounds">횟수 <small id="roundsV"></small></label><input type="range" id="rounds" min="5" max="40" step="5" value="15"></div>
+<div><label class="chk"><input type="checkbox" id="voice" checked> 구령 소리로 읽기</label><label class="chk"><input type="checkbox" id="hints" checked> 동작 설명 보이기</label></div>
+</div>
+
+<details>
+<summary>구령 목록 고치기</summary>
+<p class="note" style="margin-top:8px">한 줄에 하나씩 <b>구령 | 동작 설명</b>으로 적어요. 수련원에서 쓰는 구령으로 바꿔 쓰세요.</p>
+<textarea id="list" aria-label="구령 목록"></textarea>
+<button class="btn ghost" id="def" style="width:100%;margin-top:10px">기본 구령으로 되돌리기</button>
+</details>
+
+<p class="note">기본 구령은 예시입니다. 실제 구령과 동작은 수련원 안전 매뉴얼을 따르세요.</p>
+</main>
+
+<script>
+{
+const DEF=`전진 | 하나, 둘 박자에 맞춰 물에 넣고 뒤로 당겨요
+후진 | 다 함께 앞으로 밀어 뒤로 가요
+정지 | 젓기를 멈추고 패들을 들어요
+왼쪽 전진 | 왼쪽만 앞으로 저어요
+오른쪽 전진 | 오른쪽만 앞으로 저어요
+잡아 | T그립을 쥔 채 몸을 낮추고 안전줄을 잡아요
+파이팅 | 패들 T그립을 가운데로 모아 위로 들고 다 함께 파이팅!
+발끈 확인 | 앉은 쪽 반대 발을 발끈에 끼웠는지 확인해요
+물에 빠졌다 | 누워서 다리는 앞으로, 무릎 모으고 발끝 당기고 팔 벌려요`;
+const COL=['#0a8fd1','#7a4ce0','#e0465a','#0f9a6b','#e07a10','#d23a8a','#2f6fe0','#0d8c8c','#b5531c'];
+const $=i=>document.getElementById(i);
+let S={list:DEF,speed:3,rounds:15,voice:true,hints:true};
+let run=false,n=0,last=-1,tm=null,raf=null;
+const hot=window.claude?.hot;
+const save=()=>hot?.snapshot(()=>S);
+const calls=()=>S.list.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(p=>p[0]).map(p=>({c:p[0],h:p[1]||''}));
+function sync(){
+  $('speed').value=S.speed;$('rounds').value=S.rounds;$('voice').checked=S.voice;$('hints').checked=S.hints;$('list').value=S.list;
+  $('speedV').textContent=S.speed+'초';$('roundsV').textContent=S.rounds+'번';
+}
+function say(t){if(!S.voice)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1.1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function show(c,h,col){
+  const call=$('call');call.textContent=c;call.classList.remove('pop');void call.offsetWidth;call.classList.add('pop');
+  $('hint').textContent=S.hints?h:'';$('stage').style.background=col;
+}
+function bar(ms){
+  cancelAnimationFrame(raf);const t0=performance.now(),el=$('timer');
+  const f=t=>{const p=Math.min(1,(t-t0)/ms);el.style.width=(p*100)+'%';if(p<1&&run)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f);
+}
+function step(){
+  const L=calls();if(!L.length){stop();show('구령 없음','목록에 구령을 적어 주세요','#0a8fd1');return}
+  if(n>=S.rounds){stop();show('잘했어요!',`${S.rounds}번 구령 완료`,'#0f9a6b');say('잘했어요');$('count').textContent='';return}
+  let k;do{k=Math.floor(Math.random()*L.length)}while(L.length>1&&k===last);last=k;n++;
+  show(L[k].c,L[k].h,COL[k%COL.length]);say(L[k].c);$('count').textContent=`${n} / ${S.rounds}`;
+  const ms=S.speed*1000;bar(ms);tm=setTimeout(step,ms);
+}
+function start(){
+  if(n>=S.rounds)n=0;run=true;$('go').textContent='멈춤';$('go').classList.add('alt');
+  show('준비!','','#0a8fd1');say('준비');$('count').textContent='';tm=setTimeout(step,1500);
+}
+function stop(){run=false;clearTimeout(tm);cancelAnimationFrame(raf);$('timer').style.width='0';$('go').textContent=n&&n<S.rounds?'이어서':'시작';$('go').classList.remove('alt')}
+$('go').addEventListener('click',()=>run?stop():start());
+$('reset').addEventListener('click',()=>{stop();n=0;last=-1;$('go').textContent='시작';$('count').textContent='';show('준비!','시작을 누르면 구령이 나와요','#0a8fd1')});
+$('def').addEventListener('click',()=>{S.list=DEF;sync();save()});
+document.addEventListener('input',e=>{
+  const id=e.target.id;
+  if(id==='speed')S.speed=+e.target.value;else if(id==='rounds')S.rounds=+e.target.value;
+  else if(id==='voice')S.voice=e.target.checked;else if(id==='hints')S.hints=e.target.checked;else if(id==='list')S.list=e.target.value;else return;
+  sync();save();
+});
+const boot=d=>{if(d&&typeof d.list==='string')S={...S,...d};sync();$('stage').style.background='#0a8fd1'};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>

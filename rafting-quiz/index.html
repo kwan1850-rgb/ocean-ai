@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>래프팅 안전 퀴즈</title>
+<meta name="claude:search" content="래프팅 체험 전에 학생이 푸는 안전 퀴즈 웹앱입니다. 구명조끼 착용, 발끈에 발 걸기, 패들 잡는 법, 구령, 물에 빠졌을 때 자세를 한 문제씩 풀고 바로 해설을 봅니다. 모두 맞히면 큰 통과 화면이 떠서 교사가 확인할 수 있습니다. 밝은 바다색 화면의 모바일 퀴즈 앱입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#0a8fd1,#0b5f8f);--deep:light-dark(#05598a,#7fd0ff);--bg:light-dark(#ffffff,#0c1a26);--card:light-dark(#eef8fd,#13283a);--ink:light-dark(#10283a,#eaf5fb);--sub:light-dark(#4a6577,#a9c3d3);--vest:#ff5a36;--ok:light-dark(#0f8a4a,#4fd68b);--bad:light-dark(#c8321a,#ff8a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--vest);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--sea);color:#fff;padding:20px 16px 0}
+header .in{max-width:640px;margin:0 auto}
+header h1{font-size:clamp(32px,8vw,46px)}
+header p{margin:6px 0 0;opacity:.95}
+.wave{display:block;width:100%;height:auto;margin-top:12px}
+main{max-width:640px;margin:0 auto;padding:16px}
+.bar{height:10px;background:var(--card);border-radius:99px;overflow:hidden;margin:4px 0 16px}
+.bar i{display:block;height:100%;width:0;background:var(--vest);transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--sub);font-size:14px}
+.q{font-family:Jua,sans-serif;font-size:clamp(24px,6vw,30px);line-height:1.25;margin:8px 0 16px}
+.opts{display:grid;gap:10px}
+.opt{text-align:start;padding:14px 16px;min-height:56px;border-radius:14px;border:2px solid transparent;background:var(--card);color:var(--ink);font-size:17px}
+.opt:hover{border-color:var(--sea)}
+.opt.ok{border-color:var(--ok);background:light-dark(#e3f6eb,#123827)}
+.opt.bad{border-color:var(--bad);background:light-dark(#fde9e4,#3a1a14)}
+.opt[disabled]{cursor:default}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--card)}
+.fb b{display:block;font-size:18px;margin-bottom:4px}
+.fb.ok b{color:var(--ok)}.fb.bad b{color:var(--bad)}
+.go{display:block;width:100%;margin-top:16px;padding:16px;border:0;border-radius:14px;background:var(--vest);color:#fff;font-size:18px;font-weight:700;min-height:56px}
+.go.alt{background:var(--sea)}
+.pass{text-align:center;padding:28px 16px;border-radius:20px;background:var(--ok);color:#fff}
+.pass h2{font-size:clamp(48px,14vw,72px)}
+.pass p{margin:6px 0 0;font-size:18px}
+.fail{text-align:center;padding:24px 16px;border-radius:20px;background:var(--card)}
+.fail h2{font-size:34px;color:var(--bad)}
+.note{color:var(--sub);font-size:13px;margin-top:24px}
+label{display:block;margin-top:16px;font-weight:700}
+input{width:100%;margin-top:6px;padding:12px 14px;font-size:16px;border-radius:12px;border:2px solid var(--card);background:var(--bg);color:var(--ink)}
+</style>
+<header><div class="in">
+<h1>래프팅 안전 퀴즈</h1>
+<p>보트에 타기 전, 8문제를 모두 맞히면 통과!</p>
+<svg class="wave" viewBox="0 0 640 150" role="img" aria-label="구명조끼를 입은 학생들이 고무보트를 타고 노를 젓는 그림">
+<path d="M0 95 Q80 75 160 95 T320 95 T480 95 T640 95 V150 H0Z" fill="#5cc4f2"/>
+<g transform="translate(190 40)">
+<path d="M0 50 Q130 72 260 50 L250 68 Q130 92 10 68Z" fill="#ffd23f" stroke="#e0a800" stroke-width="3"/>
+<g fill="#ff5a36"><rect x="40" y="22" width="26" height="30" rx="6"/><rect x="105" y="20" width="26" height="32" rx="6"/><rect x="170" y="22" width="26" height="30" rx="6"/></g>
+<g fill="#ffe1c4"><circle cx="53" cy="12" r="11"/><circle cx="118" cy="10" r="11"/><circle cx="183" cy="12" r="11"/></g>
+<g fill="#1d3b53"><path d="M42 8a11 11 0 0 1 22 0z"/><path d="M107 6a11 11 0 0 1 22 0z"/><path d="M172 8a11 11 0 0 1 22 0z"/></g>
+<g stroke="#1d3b53" stroke-width="4" stroke-linecap="round"><line x1="70" y1="30" x2="30" y2="88"/><line x1="135" y1="28" x2="95" y2="90"/><line x1="200" y1="30" x2="160" y2="88"/></g>
+</g>
+<path d="M0 112 Q80 96 160 112 T320 112 T480 112 T640 112 V150 H0Z" fill="#ffffff"/>
+</svg>
+</div></header>
+
+<main id="app"></main>
+
+<script>
+{
+const Q=[
+{q:"구명조끼를 입은 뒤 어떻게 확인할까요?",o:["앞 지퍼만 올리면 된다","앞 버클 3개를 모두 채우고 끈을 조인 뒤, 어깨끈을 위로 당겨 본다","움직이기 편하게 헐렁하게 입는다"],a:1,e:"버클은 하나도 빠짐없이 채워요. 어깨끈을 당겼을 때 조끼가 귀 위로 올라오면 너무 헐렁한 거예요."},
+{q:"보트에 앉으면 발은 어떻게 할까요?",o:["오른쪽에 앉았다면 왼발을 발끈(발걸이)에 끼우고, 다른 발은 앞으로 버틴다","두 발 모두 보트 밖으로 내린다","편하게 양반다리를 한다"],a:0,e:"발끈은 보트의 안전벨트예요. 앉은 쪽과 반대 발을 끼우고, 나머지 발은 앞으로 버텨야 보트가 흔들려도 빠지지 않아요."},
+{q:"패들(노)은 어떻게 잡아야 할까요?",o:["두 손으로 가운데만 모아 잡는다","T자 손잡이는 잡지 않고 둔다","위쪽 손 엄지를 T그립에 걸어 감싸 쥐고, 아래쪽 손은 어깨너비보다 조금 넓게 잡는다"],a:2,e:"T그립을 놓치면 옆 친구 얼굴을 다치게 할 수 있어요. 위쪽 손은 항상 T그립을 감싸 쥐세요."},
+{q:"지도사가 \"전진!\"이라고 외치면?",o:["각자 원하는 박자로 젓는다","\"하나, 둘\" 박자에 맞춰 패들을 물에 넣고 뒤로 당긴다","패들을 물 위로 들고 기다린다"],a:1,e:"모두 같은 박자로 저어야 보트가 똑바로 나가요. 앞사람 박자에 맞추세요."},
+{q:"물에 빠졌을 때 가장 바른 자세는?",o:["구명조끼를 벗고 헤엄친다","바닥을 딛고 일어서려고 한다","몸을 뒤로 눕혀 다리는 물 흐르는 쪽으로, 무릎 모으고 발끝 당기고, 팔을 벌려 균형을 잡는다"],a:2,e:"구명조끼가 몸을 띄워 줘요. 일어서려고 하면 발이 바위 틈에 끼일 수 있으니 누운 자세로 떠서 기다려요."},
+{q:"물에 빠졌는데 앞에 바위가 나타나면?",o:["발로 바위를 밀어내고 다시 균형을 잡는다","손으로 바위를 붙잡고 올라간다","머리부터 바위 쪽으로 향한다"],a:0,e:"발이 앞쪽에 있어야 바위를 발로 밀어낼 수 있어요. 그래서 다리를 앞으로 두는 자세가 중요해요."},
+{q:"친구가 물에 빠졌다면?",o:["바로 뛰어들어 구한다","지도사에게 큰 소리로 알리고 지시를 따른다","못 본 척 계속 젓는다"],a:1,e:"직접 뛰어들면 둘 다 위험해요. 보트 위로 끌어올리는 일은 지도사가 해요. 먼저 큰 소리로 알려 주세요."},
+{q:"보트의 방향은 누가 바꿀까요?",o:["앞에 앉은 학생이 마음대로 바꾼다","일어서서 몸으로 방향을 튼다","뒤에 탄 지도사가 조정하니, 구령에 맞춰 젓기만 한다"],a:2,e:"방향은 뒤에서 지도사가 안전하게 조정해요. 지시 없이 일어서거나 자리를 옮기지 않아요."}
+];
+const app=document.getElementById('app');
+let S={i:0,pick:null,wrong:[],queue:Q.map((_,k)=>k),done:false,who:""};
+const hot=window.claude?.hot;
+const save=()=>hot?.snapshot(()=>S);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`};
+
+function draw(){
+  if(S.done) return end();
+  const n=S.queue[S.i],it=Q[n],tot=S.queue.length;
+  const picked=S.pick!==null;
+  app.innerHTML=`
+  <div class="meta"><span>${S.i+1} / ${tot}</span><span>${S.queue.length<Q.length?'틀린 문제 다시 풀기':'안전 퀴즈'}</span></div>
+  <div class="bar"><i style="width:${(S.i+(picked?1:0))/tot*100}%"></i></div>
+  <p class="q">${esc(it.q)}</p>
+  <div class="opts">${it.o.map((t,k)=>{
+    let c='opt';if(picked){if(k===it.a)c+=' ok';else if(k===S.pick)c+=' bad'}
+    return `<button class="${c}" data-k="${k}" ${picked?'disabled':''}>${esc(t)}</button>`}).join('')}</div>
+  ${picked?`<div class="fb ${S.pick===it.a?'ok':'bad'}"><b>${S.pick===it.a?'정답이에요!':'아쉬워요, 다시 확인해요'}</b>${esc(it.e)}</div>
+  <button class="go" id="next">${S.i+1<tot?'다음 문제':'결과 보기'}</button>`:''}
+  <p class="note">샘플 문항입니다. 수련원 안전 매뉴얼에 맞게 문항과 구령을 고쳐 쓰세요.</p>`;
+}
+function end(){
+  if(!S.wrong.length){
+    app.innerHTML=`<div class="pass"><h2>통과!</h2><p>래프팅 안전 퀴즈 ${Q.length}문제 모두 정답</p><p>${today()}</p><p id="whoOut">${esc(S.who)}</p></div>
+    <label for="who">학교·반 (선택)</label><input id="who" placeholder="예: ○○고 1학년 3반" value="${esc(S.who)}">
+    <p class="note">이 화면을 담당 선생님께 보여 주세요. 현장에서는 구명조끼 착용을 지도사가 한 번 더 확인합니다.</p>
+    <button class="go alt" id="again">처음부터 다시</button>`;
+  }else{
+    app.innerHTML=`<div class="fail"><h2>${S.wrong.length}문제를 다시 풀어요</h2><p>틀린 문제만 다시 맞히면 통과할 수 있어요.</p></div>
+    <button class="go" id="retry">틀린 문제 다시 풀기</button>`;
+  }
+}
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k!==undefined){S.pick=+b.dataset.k;const n=S.queue[S.i];if(S.pick!==Q[n].a)S.wrong.push(n)}
+  else if(b.id==='next'){S.pick=null;if(S.i+1<S.queue.length)S.i++;else S.done=true}
+  else if(b.id==='retry'){S={...S,queue:S.wrong,wrong:[],i:0,pick:null,done:false}}
+  else if(b.id==='again'){S={i:0,pick:null,wrong:[],queue:Q.map((_,k)=>k),done:false,who:S.who}}
+  save();draw();window.scrollTo({top:0});
+});
+app.addEventListener('input',e=>{if(e.target.id==='who'){S.who=e.target.value;document.getElementById('whoOut').textContent=S.who;save()}});
+const start=d=>{if(d&&Array.isArray(d.queue))S=d;draw()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
