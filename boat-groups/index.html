@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>보트 조 편성</title>
+<meta name="claude:search" content="해양활동 보트 조를 짜는 앱입니다. 반별 참가 인원을 넣으면 보트 최대 인원과 함께 이동할 최소 인원 조건에 맞춰, 반을 최대한 유지하는 안과 인원을 고르게 맞추는 안 두 가지를 보여 줍니다. 보트별 합계와 전체 검산, 요약 복사를 제공합니다. 밝은 바다색의 모바일 조 편성 도구입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#0a8fd1,#0b5f8f);--bg:light-dark(#ffffff,#0c1a26);--card:light-dark(#eef8fd,#13283a);--line:light-dark(#cfe6f3,#24435a);--ink:light-dark(#10283a,#eaf5fb);--sub:light-dark(#4a6577,#a9c3d3);--vest:#ff5a36;--ok:light-dark(#0f8a4a,#4fd68b);--warn:light-dark(#c25a00,#ffb46b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--vest);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--sea);color:#fff;padding:16px}
+header .in,main{max-width:960px;margin:0 auto}
+header h1{font-size:clamp(28px,6vw,40px)}
+header p{margin:4px 0 0;opacity:.95}
+main{padding:16px;display:grid;gap:16px}
+@media(min-width:860px){main{grid-template-columns:340px minmax(0,1fr);align-items:start}}
+.panel{background:var(--card);border-radius:18px;padding:16px}
+.panel h2{font-size:22px;margin-bottom:10px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.rules label{font-size:12px;color:var(--sub);font-weight:700;display:block}
+.rules input{width:100%;min-height:44px;margin-top:4px;padding:6px 8px;font-size:18px;font-weight:700;text-align:center;border-radius:10px;border:2px solid var(--line);background:var(--bg)}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--sub);text-align:start;padding:4px}
+td{padding:3px 4px}
+td input{width:100%;min-height:40px;padding:4px 8px;font-size:16px;border-radius:8px;border:2px solid var(--line);background:var(--bg)}
+td input.n{text-align:center}
+.x{width:36px;min-height:36px;border:0;border-radius:8px;background:transparent;color:var(--sub);font-size:18px}
+.x:hover{background:var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{flex:1 1 auto;min-height:44px;border:0;border-radius:12px;font-weight:700;padding:0 14px;background:var(--bg);border:2px solid var(--line)}
+.btn.go{background:var(--vest);color:#fff;border-color:var(--vest);font-size:17px}
+.btn.alt{background:var(--sea);color:#fff;border-color:var(--sea)}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sum div{background:var(--card);border-radius:14px;padding:10px}
+.sum b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:28px;line-height:1.1}
+.sum span{font-size:12px;color:var(--sub)}
+@media(max-width:520px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.msg{padding:12px 14px;border-radius:12px;background:light-dark(#fff3e6,#3a2714);color:var(--warn);font-weight:700;font-size:14px}
+.msg.ok{background:light-dark(#e3f6eb,#123827);color:var(--ok)}
+.tabs{display:flex;gap:8px}
+.tab{flex:1;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700;line-height:1.2}
+.tab small{display:block;font-weight:400;font-size:12px;color:var(--sub)}
+.tab.on{background:var(--sea);border-color:var(--sea);color:#fff}.tab.on small{color:#dff2fc}
+.boats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+.boat{border:2px solid var(--line);border-radius:16px;padding:12px}
+.boat h3{font-size:20px;display:flex;justify-content:space-between;align-items:center}
+.cnt{font-family:"Noto Sans KR",sans-serif;font-size:15px;font-weight:700;padding:2px 10px;border-radius:99px;background:light-dark(#e3f6eb,#123827);color:var(--ok)}
+.cnt.low{background:light-dark(#fff3e6,#3a2714);color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{padding:5px 12px;border-radius:99px;background:var(--card);font-weight:700;font-size:15px}
+.chip.mv{background:var(--vest);color:#fff}
+.legend{font-size:13px;color:var(--sub);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+textarea{width:100%;min-height:150px;padding:12px;font-size:14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.note{color:var(--sub);font-size:13px;margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#10283a;color:#fff;padding:10px 18px;border-radius:99px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+<header><div class="in">
+<h1>보트 조 편성</h1>
+<p>반별 참가 인원을 넣으면 보트 조를 두 가지 방법으로 짜 줘요</p>
+</div></header>
+
+<main>
+<section class="panel" aria-labelledby="h-in">
+  <h2 id="h-in">조건과 인원</h2>
+  <div class="rules">
+    <div><label for="cap">보트 최대</label><input id="cap" type="number" min="2" max="60" inputmode="numeric"></div>
+    <div><label for="low">목표 최소</label><input id="low" type="number" min="1" max="60" inputmode="numeric"></div>
+    <div><label for="grp">함께 이동</label><input id="grp" type="number" min="1" max="10" inputmode="numeric"></div>
+  </div>
+  <table><thead><tr><th>반</th><th>총원</th><th>참가</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  <div class="row">
+    <button class="btn" id="add">반 추가</button>
+    <button class="btn" id="demo">예시 불러오기</button>
+    <button class="btn" id="clear">모두 지우기</button>
+  </div>
+  <div class="row"><button class="btn go" id="run">조 짜기</button></div>
+  <p class="note" style="margin-top:10px">예시 인원은 연수용 샘플입니다. 총원은 비워 둬도 돼요.</p>
+</section>
+
+<section style="display:grid;gap:14px" aria-labelledby="h-out">
+  <h2 id="h-out" style="font-size:24px">편성 결과</h2>
+  <div class="sum" id="sum"></div>
+  <div id="msg"></div>
+  <div class="tabs">
+    <button class="tab on" data-p="A">반 유지 우선<small id="ta"></small></button>
+    <button class="tab" data-p="B">인원 균형 우선<small id="tb"></small></button>
+  </div>
+  <div class="legend"><span><i style="background:var(--card);border:1px solid var(--line)"></i>원래 반</span><span><i style="background:var(--vest)"></i>다른 보트로 이동</span><span><i style="background:var(--ok)"></i>목표 인원 충족</span></div>
+  <div class="boats" id="boats"></div>
+  <div class="row"><button class="btn alt" id="copy">결과 복사</button></div>
+  <textarea id="out" readonly aria-label="결과 요약"></textarea>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const DEMO=[[1,20,18],[2,18,10],[3,22,21],[4,20,16],[5,17,7],[6,21,15],[7,19,11],[8,20,20],[9,21,16],[10,24,24]].map(([c,t,n])=>({c:c+'반',t,n}));
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={cap:22,low:20,grp:2,rows:DEMO.map(r=>({...r})),plan:'A'};
+let R=null;
+const hot=window.claude?.hot;
+const keep=()=>hot?.snapshot(()=>S);
+
+function drawRows(){
+  $('rows').innerHTML=S.rows.map((r,i)=>`<tr>
+    <td><input id="c${i}" data-i="${i}" data-k="c" value="${esc(r.c)}" aria-label="반 이름"></td>
+    <td><input class="n" id="t${i}" data-i="${i}" data-k="t" type="number" min="0" inputmode="numeric" value="${r.t??''}" aria-label="${esc(r.c)} 총원"></td>
+    <td><input class="n" id="n${i}" data-i="${i}" data-k="n" type="number" min="0" inputmode="numeric" value="${r.n??''}" aria-label="${esc(r.c)} 참가"></td>
+    <td><button class="x" data-del="${i}" aria-label="${esc(r.c)} 지우기">×</button></td></tr>`).join('');
+  $('cap').value=S.cap;$('low').value=S.low;$('grp').value=S.grp;
+}
+
+/* ---------- 조 편성 ---------- */
+function plan(rows,cap,low,grp){
+  const cls=rows.filter(r=>r.n>0).map(r=>({c:r.c,n:+r.n}));
+  const T=cls.reduce((a,b)=>a+b.n,0);
+  if(!T)return null;
+  const size=b=>b.reduce((a,p)=>a+p.n,0);
+  // 정원보다 큰 반 먼저 나누기 (남는 쪽도 grp명 이상)
+  const pieces=[];
+  cls.forEach(k=>{let n=k.n,first=true;
+    while(n>cap){let p=cap;if(n-p<grp)p=n-grp;pieces.push({c:k.c,n:p,mv:!first});first=false;n-=p}
+    pieces.push({c:k.c,n,mv:!first});
+  });
+  pieces.sort((a,b)=>b.n-a.n||(a.mv-b.mv));
+  // A: 큰 덩어리부터 가장 꼭 맞는 보트에, 안 들어가면 grp명 이상씩 나눠 넣기
+  const packA=K=>{
+    const boats=Array.from({length:K},()=>[]);
+    for(const p of pieces){
+      let best=-1,room=1e9;
+      boats.forEach((b,i)=>{const r=cap-size(b);if(r>=p.n&&r-p.n<room){room=r-p.n;best=i}});
+      if(best>=0){addTo(boats[best],p);continue}
+      let n=p.n,first=!p.mv,guard=0;
+      while(n>0){
+        if(++guard>50)return null;
+        const used=new Set(boats.map((b,i)=>b.some(q=>q.c===p.c)?i:-1));
+        const order=boats.map((b,i)=>[cap-size(b),i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]);
+        if(!order.length)return null;
+        const [r,i]=order[0];
+        let put=Math.min(r,n);
+        if(n-put>0&&n-put<grp)put=n-grp;
+        if(put<n&&put<grp)return null;
+        if(put<=0||put>r)return null;
+        addTo(boats[i],{c:p.c,n:put,mv:!first});first=false;n-=put;
+      }
+    }
+    return boats;
+  };
+  let K=Math.ceil(T/cap),boats=null;
+  for(;K<Math.ceil(T/cap)+6&&!(boats=packA(K));K++);
+  if(!boats)return null;
+  const fix=P=>P.forEach(b=>b.forEach(q=>{q.mv=q!==homeOf(P,q.c)}));
+  fix(boats);
+  const A=boats.map(b=>b.map(p=>({...p})));
+  // B: 가장 모자란 보트를 다른 보트에서 grp명 이상씩 채우기
+  const B=A.map(b=>b.map(p=>({...p})));
+  const goal=Math.min(low,Math.floor(T/K));
+  for(let guard=0;guard<80;guard++){
+    const sz=B.map(size);
+    if(Math.min(...sz)>=goal)break;
+    const splitNow=new Set(B.flat().filter(p=>p.mv).map(p=>p.c));
+    let pick=null;
+    sz.forEach((rs,s)=>{if(rs>=goal)return;
+      const need=Math.max(goal-rs,grp);
+      B.forEach((b,d)=>{if(d===s)return;
+        b.forEach((p,j)=>{
+          const g=need;
+          if(!(p.n===g||p.n-g>=grp))return;
+          if(rs+g>cap)return;
+          const after=sz[d]-g;
+          if(after<goal)return;
+          const score=g+(splitNow.has(p.c)?0:20)+(p.mv?-3:0)+(b.length===1?2:0)-sz[d]*0.01;
+          if(!pick||score<pick.score)pick={s,d,j,g,score};
+        });
+      });
+    });
+    if(!pick)break;
+    const p=B[pick.d][pick.j];
+    if(p.n===pick.g)B[pick.d].splice(pick.j,1);else p.n-=pick.g;
+    addTo(B[pick.s],{c:p.c,n:pick.g,mv:true});
+    fix(B);
+  }
+  [A,B].forEach(P=>P.forEach(b=>b.sort((x,y)=>x.mv-y.mv||y.n-x.n)));
+  return {T,K,A,B,cls};
+}
+function addTo(b,p){const same=b.find(q=>q.c===p.c);if(same){same.n+=p.n;same.mv=same.mv&&p.mv}else b.push({...p})}
+function homeOf(P,c){let h=null;P.forEach(b=>b.forEach(q=>{if(q.c===c&&(!h||q.n>h.n))h=q}));return h}
+function stats(P){
+  const moved=P.flat().filter(p=>p.mv);
+  return {moved:moved.reduce((a,p)=>a+p.n,0),split:new Set(moved.map(p=>p.c)).size,sizes:P.map(b=>b.reduce((a,p)=>a+p.n,0))};
+}
+
+/* ---------- 그리기 ---------- */
+function draw(){
+  if(!R){$('sum').innerHTML='';$('boats').innerHTML='<p class="note">참가 인원을 넣고 "조 짜기"를 눌러 주세요.</p>';$('msg').innerHTML='';$('out').value='';return}
+  const P=R[S.plan],st=stats(P),total=st.sizes.reduce((a,b)=>a+b,0);
+  const sa=stats(R.A),sb=stats(R.B);
+  $('ta').textContent=`이동 ${sa.moved}명 · ${Math.min(...sa.sizes)}~${Math.max(...sa.sizes)}명`;
+  $('tb').textContent=`이동 ${sb.moved}명 · ${Math.min(...sb.sizes)}~${Math.max(...sb.sizes)}명`;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.p===S.plan));
+  $('sum').innerHTML=`<div><b>${R.T}</b><span>참가 인원</span></div><div><b>${R.K}</b><span>보트 수</span></div><div><b>${st.moved}</b><span>이동 학생</span></div><div><b>${st.split}</b><span>나뉜 반</span></div>`;
+  const lowNeed=R.K*S.low;
+  let m='';
+  if(lowNeed>R.T)m+=`<div class="msg">보트 ${R.K}대 × ${S.low}명 = ${lowNeed}명인데 참가자는 ${R.T}명이에요. ${S.low}명이 안 되는 보트가 생길 수밖에 없어요.</div>`;
+  m+=`<div class="msg ${total===R.T?'ok':''}">검산: 보트 합계 ${total}명 ${total===R.T?'= 참가 인원 '+R.T+'명 ✓':'≠ 참가 인원 '+R.T+'명, 다시 확인하세요'}</div>`;
+  $('msg').innerHTML='<div style="display:grid;gap:8px">'+m+'</div>';
+  $('boats').innerHTML=P.map((b,i)=>{const n=st.sizes[i];return `<div class="boat"><h3>보트 ${i+1}<span class="cnt ${n<S.low?'low':''}">${n}명</span></h3><div class="chips">${b.map(p=>`<span class="chip ${p.mv?'mv':''}">${esc(p.c)} ${p.n}${p.mv?' 이동':''}</span>`).join('')}</div></div>`}).join('');
+  $('out').value=summary(P,st);
+}
+function summary(P,st){
+  const name=S.plan==='A'?'반 유지 우선':'인원 균형 우선';
+  return `[보트 조 편성 · ${name}]\n참가 ${R.T}명 / 보트 ${R.K}대 / 이동 ${st.moved}명\n`+P.map((b,i)=>`보트 ${i+1} (${st.sizes[i]}명): `+b.map(p=>`${p.c} ${p.n}${p.mv?'(이동)':''}`).join(', ')).join('\n');
+}
+function run(){
+  const cap=Math.max(2,+S.cap||22),low=Math.min(cap,Math.max(1,+S.low||1)),grp=Math.max(1,+S.grp||1);
+  R=plan(S.rows,cap,low,grp);draw();
+}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2000)}
+
+document.addEventListener('input',e=>{
+  const el=e.target,k=el.dataset.k;
+  if(k){const r=S.rows[+el.dataset.i];r[k]=k==='c'?el.value:(el.value===''?null:+el.value);keep();return}
+  if(['cap','low','grp'].includes(el.id)){S[el.id]=el.value===''?'':+el.value;keep()}
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.del!==undefined){S.rows.splice(+b.dataset.del,1);drawRows();keep()}
+  else if(b.dataset.p){S.plan=b.dataset.p;keep();draw()}
+  else if(b.id==='add'){S.rows.push({c:(S.rows.length+1)+'반',t:null,n:null});drawRows();keep();$('n'+(S.rows.length-1))?.focus()}
+  else if(b.id==='demo'){S.rows=DEMO.map(r=>({...r}));drawRows();keep();run()}
+  else if(b.id==='clear'){S.rows=[{c:'1반',t:null,n:null}];R=null;drawRows();draw();keep()}
+  else if(b.id==='run'){run();keep()}
+  else if(b.id==='copy'){if(!R)return;navigator.clipboard?.writeText($('out').value).then(()=>toast('결과를 복사했어요'),()=>toast('복사가 막혀 있어요. 길게 눌러 복사하세요'))}
+});
+const boot=d=>{if(d&&Array.isArray(d.rows))S={...S,...d};drawRows();run()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
